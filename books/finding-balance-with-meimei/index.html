@@ -136,6 +136,7 @@
   .story-zh b, .story-en b{color:var(--pink-deep)}
   body[data-lang="zh"] .story-en, body[data-lang="zh"] h2.page-title .en, body[data-lang="zh"] h1.book-title .en, body[data-lang="zh"] .en-line{display:none}
   body[data-lang="en"] .story-zh, body[data-lang="en"] .zh-line{display:none}
+  body[data-lang="both"] #parentsListenBtn{display:none}
   body[data-lang="en"] h2.page-title{font-family:"Baloo 2",sans-serif}
   body[data-lang="en"] h2.page-title .en{font-size:1em; color:var(--ink); margin-top:0}
   .cover-sub{font-size:1.02rem; line-height:1.8; color:var(--ink-soft); margin:0}
@@ -470,6 +471,7 @@
         </div>
         <p class="grownups zh-line"><b>给爸爸妈妈的话：</b>这本书把“平衡”讲成孩子能做的三件小事，照顾身体（吃好、睡好、动一动）、安顿情绪（停下来，慢慢呼吸）、心里有爱（分享、拥抱、说温柔的话）。读完可以和孩子聊一聊：今天，你能做哪件小事，来照顾身体、让心平静下来，或是向别人表达爱呢？</p>
         <p class="grownups en-line"><b>For grownups:</b> This story shows children three simple ways to find balance: caring for their bodies (eating well, resting, and moving), calming their minds (pausing and breathing), and sharing love (giving, hugging, and speaking kindly). After reading, you might ask: “What is one little thing you could do today to care for your body, calm your mind, or share some love?”</p>
+        <button class="listen-btn page-listen en-line" type="button" id="parentsListenBtn" data-audio="parents_en" aria-pressed="false" style="align-self:center">🔊 Listen in English</button>
         <button class="start-btn" type="button" data-goto="0" style="align-self:center">再读一遍 · Read Again ↺</button>
         <p class="copyright">© 2026 Meimei Picture Books · All rights reserved · 版权所有，未经许可不得转载。</p>
       </div>
@@ -532,25 +534,29 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* read aloud: cover narration in Chinese, recorded by Tian */
+  /* read aloud: pick the recording that matches the reader's language */
+  function audioLang(){ return document.body.getAttribute('data-lang') === 'en' ? 'en' : 'cn'; }
+  function listenLabel(){ return audioLang() === 'en' ? '🔊 Listen in English' : '🔊 听中文朗读 · Listen in Chinese'; }
+
+  /* read aloud: cover narration, recorded by Tian */
   var coverAudio = new Audio('audio/cover_cn.m4a');
   var coverBtn = document.getElementById('coverListenBtn');
   function stopCoverAudio(){
     if (coverAudio && !coverAudio.paused) coverAudio.pause();
     if (coverAudio) coverAudio.currentTime = 0;
-    if (coverBtn){ coverBtn.classList.remove('playing'); coverBtn.setAttribute('aria-pressed', 'false'); coverBtn.textContent = '🔊 听中文朗读 · Listen in Chinese'; }
+    if (coverBtn){ coverBtn.classList.remove('playing'); coverBtn.setAttribute('aria-pressed', 'false'); coverBtn.textContent = listenLabel(); }
   }
   coverBtn.addEventListener('click', function(){
     if (coverAudio.paused){
-      stopPageAudios(); coverAudio.play();
+      stopPageAudios(); coverAudio.src = 'audio/cover_' + audioLang() + '.m4a'; coverAudio.play();
       coverBtn.classList.add('playing'); coverBtn.setAttribute('aria-pressed', 'true'); coverBtn.textContent = '⏸ 暂停 · Pause';
     } else {
       coverAudio.pause();
-      coverBtn.classList.remove('playing'); coverBtn.setAttribute('aria-pressed', 'false'); coverBtn.textContent = '🔊 听中文朗读 · Listen in Chinese';
+      coverBtn.classList.remove('playing'); coverBtn.setAttribute('aria-pressed', 'false'); coverBtn.textContent = listenLabel();
     }
   });
   coverAudio.addEventListener('ended', function(){
-    coverBtn.classList.remove('playing'); coverBtn.setAttribute('aria-pressed', 'false'); coverBtn.textContent = '🔊 听中文朗读 · Listen in Chinese';
+    coverBtn.classList.remove('playing'); coverBtn.setAttribute('aria-pressed', 'false'); coverBtn.textContent = listenLabel();
     goTo(1);
   });
 
@@ -567,7 +573,7 @@
     pageAudios.forEach(function(item){
       if (item.audio && !item.audio.paused) item.audio.pause();
       if (item.audio) item.audio.currentTime = 0;
-      if (item.btn){ item.btn.classList.remove('playing'); item.btn.setAttribute('aria-pressed', 'false'); item.btn.textContent = '🔊 听中文朗读 · Listen in Chinese'; }
+      if (item.btn){ item.btn.classList.remove('playing'); item.btn.setAttribute('aria-pressed', 'false'); item.btn.textContent = listenLabel(); }
     });
     stopWobbleAudio();
   }
@@ -578,15 +584,16 @@
     btn.addEventListener('click', function(){
       if (audio.paused){
         stopPageAudios(); stopCoverAudio();
+        audio.src = 'audio/' + btn.getAttribute('data-audio').replace('_cn', '_' + audioLang()) + '.m4a';
         audio.play();
         btn.classList.add('playing'); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '⏸ 暂停 · Pause';
       } else {
         audio.pause();
-        btn.classList.remove('playing'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🔊 听中文朗读 · Listen in Chinese';
+        btn.classList.remove('playing'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = listenLabel();
       }
     });
     audio.addEventListener('ended', function(){
-      btn.classList.remove('playing'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = '🔊 听中文朗读 · Listen in Chinese';
+      btn.classList.remove('playing'); btn.setAttribute('aria-pressed', 'false'); btn.textContent = listenLabel();
       if (next !== null && next !== '') goTo(parseInt(next, 10));
     });
   });
@@ -621,6 +628,7 @@
         if (t.classList.contains('en-line')) t.style.display = (mode === 'zh') ? 'none' : (mode === 'both' ? 'none' : '');
         if (mode === 'both' && t.classList.contains('zh-line')) t.style.display = '';
       });
+      stopCoverAudio(); stopPageAudios();
     });
   });
 
@@ -650,7 +658,7 @@
     wobbleFrame.classList.remove('wobbling');
     void wobbleFrame.offsetWidth;
     wobbleFrame.classList.add('wobbling');
-    if (wobbleAudio.paused){ stopPageAudios(); stopCoverAudio(); wobbleAudio.play(); }
+    if (wobbleAudio.paused){ stopPageAudios(); stopCoverAudio(); wobbleAudio.src = 'audio/wobble_' + audioLang() + '.m4a'; wobbleAudio.play(); }
     else { wobbleAudio.pause(); wobbleAudio.currentTime = 0; }
   });
 
