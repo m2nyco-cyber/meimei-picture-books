@@ -507,6 +507,38 @@
   var fillEl = document.getElementById('progressFill');
   var current = 0;
 
+  /* reading progress counters, invisible to readers.
+     Netlify Analytics only counts page loads, and the whole book is one page,
+     so reaching the halfway page and the last page each load a tiny counter
+     page once per visit. Those loads show up in analytics as their own pages,
+     which tells us how many readers got halfway and how many finished. */
+  var countedHalfway = false, countedFinished = false;
+  function countOnce(path){
+    var f = document.createElement('iframe');
+    f.style.display = 'none';
+    f.setAttribute('aria-hidden', 'true');
+    f.src = path;
+    document.body.appendChild(f);
+  }
+  function trackProgress(){
+    if (!countedHalfway && current >= 4){ countedHalfway = true; countOnce('/reading/halfway/'); }
+    if (!countedFinished && current === pages.length - 1){ countedFinished = true; countOnce('/reading/finished/'); }
+  }
+
+  /* stay time counters, same idea: one count at one minute, one at three.
+     Only counts while the book is actually on screen. */
+  var stayStart = Date.now();
+  var countedStay1 = false, countedStay3 = false;
+  function checkStay(){
+    if (document.visibilityState !== 'visible') return;
+    var secs = (Date.now() - stayStart) / 1000;
+    if (!countedStay1 && secs >= 60){ countedStay1 = true; countOnce('/reading/stayed-1min/'); }
+    if (!countedStay3 && secs >= 180){ countedStay3 = true; countOnce('/reading/stayed-3min/'); }
+    if (countedStay1 && countedStay3) clearInterval(stayTimer);
+  }
+  var stayTimer = setInterval(checkStay, 5000);
+  document.addEventListener('visibilitychange', checkStay);
+
   pages.forEach(function(_, i){
     var d = document.createElement('button');
     d.type = 'button'; d.className = 'dot'; d.setAttribute('aria-label', '第 ' + (i+1) + ' 页');
@@ -527,6 +559,7 @@
     fillEl.style.width = ((current+1) / pages.length * 100) + '%';
     stopBreathing();
     stopCoverAudio(); stopPageAudios();
+    trackProgress();
   }
   function goTo(i){
     current = Math.max(0, Math.min(pages.length - 1, i));
