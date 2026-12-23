@@ -41,6 +41,23 @@
   .b2b .success { display: none; text-align: center; font-size: 15px; line-height: 1.7; color: #8a6a3b; margin-top: 16px; }
   .foot { margin-top: 28px; font-size: 14px; color: #a98f8f; }
   .foot a { color: #b06a7a; text-decoration: none; }
+
+/* Website protection and accessibility */
+:focus-visible { outline: 3px solid #145da0 !important; outline-offset: 3px !important; }
+.legal-links { margin-top: 18px; font-size: 14px; line-height: 1.8; color: #6f5555; text-align: center; }
+.legal-links a { color: #8a3b52; text-decoration: underline; text-underline-offset: 3px; margin: 0 4px; }
+.form-label { display: block; text-align: left; font-size: 15px; font-weight: 700; color: #4a3436; margin: 14px 0 6px; }
+.parent-note { font-size: 14px !important; line-height: 1.6 !important; color: #6f5555; }
+.check-row { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; line-height: 1.55; color: #4a3436; margin: 12px 0; }
+.check-row input { width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; }
+.form-privacy { font-size: 13px !important; line-height: 1.6 !important; color: #6f5555; margin-top: 14px !important; }
+.form-privacy a { color: #8a3b52; }
+.affiliate-note { display: block; margin: -8px 0 18px; padding: 10px 14px; border-radius: 14px; background: #fff7f2; color: #6f4444; font-size: 13px; line-height: 1.6; text-align: center; }
+.foot, .note, .bio { color: #6f5555 !important; }
+.foot a, .social a { color: #8a3b52 !important; }
+.copyright { opacity: 1 !important; color: #6f5555; }
+form input[type="text"], form textarea { width: 100%; font-size: 15px; padding: 12px 16px; border: 1px solid #e5c9c9; border-radius: 14px; margin-bottom: 12px; font-family: inherit; color: #5b4a4a; background: #fff; }
+form textarea { min-height: 92px; resize: vertical; }
 </style>
 </head>
 <body>
@@ -52,25 +69,49 @@
   <a class="btn featured" href="../books/finding-balance-with-meimei/">Read my picture book · 读我的绘本<small>Finding Balance with Meimei · 美美找到平衡</small></a>
   <a class="btn" href="../">Meimei's Picture Books · 绘本小站<small>All my books</small></a>
   <a class="btn" href="https://theddiamond.com/ref/fiona/">The D Diamond · 美美的珠宝<small>Meimei's favorite sparkle, shop with my link</small></a>
+  <span class="affiliate-note">Affiliate link. If you shop through this link, Meimei may earn a small commission at no extra cost to you.</span>
   <a class="btn" href="https://www.instagram.com/meimeithenewyawker">Instagram · @meimeithenewyawker<small>Daily photos, Reels and love</small></a>
   <a class="btn" href="https://www.tiktok.com/@meimeithenewyawker">TikTok · Meimei &amp; Co</a>
 
   <form name="book-updates" method="POST" data-netlify="true">
     <h3>Get the next book by email</h3>
-    <p>新书出来，我写信告诉你。每月一封，只在新书出来的时候写信。</p>
-    <input type="email" name="email" placeholder="你的邮箱 · Your email" required>
+    <p>新书出来，我写信告诉你。只在新书出来的时候写信。</p>
+    <p class="parent-note">For parents and guardians. Please do not submit a child name or email address.</p>
+    <label class="form-label" for="linksParentEmail">Parent or guardian email · 家长邮箱</label>
+    <input id="linksParentEmail" type="email" name="email" autocomplete="email" placeholder="你的邮箱 · Your email" required>
+    <label class="check-row"><input type="checkbox" name="parent_guardian" value="yes" required><span>I am a parent or guardian, and I would like to receive book updates by email.</span></label>
     <button type="submit">订阅 · Subscribe</button>
+    <p class="form-privacy">We use your email only for book updates. You can ask us to delete it at any time. Read our <a href="../privacy/">Privacy Policy</a>.</p>
   </form>
 
 
 
+
+  <form name="community-application" method="POST" data-netlify="true">
+    <h3>Join our global community</h3>
+    <p>Language exchange and a global community. We speak different languages, but our love is the same. Tell us a little about yourself.</p>
+    <p class="parent-note">For adults. Every application is reviewed. This is a private, kind space.</p>
+    <label class="form-label" for="communityName">Your name</label>
+    <input id="communityName" type="text" name="name" autocomplete="name" placeholder="Your name" required>
+    <label class="form-label" for="communityEmail">Your email</label>
+    <input id="communityEmail" type="email" name="email" autocomplete="email" placeholder="Your email" required>
+    <label class="form-label" for="communityLanguages">Languages you speak and want to learn</label>
+    <input id="communityLanguages" type="text" name="languages" placeholder="English, Mandarin, Italian">
+    <label class="form-label" for="communityAbout">A little about you</label>
+    <textarea id="communityAbout" name="about" placeholder="A little about you, and why you would like to join"></textarea>
+    <label class="check-row"><input type="checkbox" name="adult_confirmation" value="yes" required><span>I am 18 or older.</span></label>
+    <button type="submit">Apply to join</button>
+    <p class="form-privacy">We use this information only to review your application and contact you about the community. Read our <a href="../privacy/">Privacy Policy</a>.</p>
+  </form>
+
   <p class="note">Some links on this page are affiliate links. If you shop through them, Meimei may earn a small commission, at no extra cost to you. Thank you for supporting us.</p>
   <p class="foot"><a href="../">Back to the bookshelf · 回目录页</a></p>
+  <nav class="legal-links" aria-label="Website information"><a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../accessibility/">Accessibility</a> · <a href="https://www.instagram.com/meimeithenewyawker">Contact</a></nav>
 </div>
 <script>
 (function () {
   if (location.hostname.indexOf('github.io') === -1) return;
-  ['book-updates'].forEach(function (name) {
+  ['book-updates', 'community-application'].forEach(function (name) {
     var form = document.querySelector('form[name="' + name + '"]');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
